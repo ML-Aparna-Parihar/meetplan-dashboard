@@ -3,10 +3,11 @@ export interface CalendarAttendee {
   initials: string;
 }
 
+export type CalendarResponseStatus = "needsAction" | "accepted" | "declined" | "tentative";
+
 export interface CalendarEvent {
   id: string;
   title: string;
-  description?: string;
   start: string;
   end: string;
   isAllDay: boolean;
@@ -15,6 +16,7 @@ export interface CalendarEvent {
   meetingUrl?: string;
   organizer?: string;
   attendees: CalendarAttendee[];
+  selfResponseStatus?: CalendarResponseStatus;
 }
 
 export type CalendarStatus =

@@ -10,7 +10,9 @@ import MiniCalendar from "./MiniCalendar";
 import UpcomingMeetings from "./UpcomingMeetings";
 import TodaySchedule from "./TodaySchedule";
 import MeetingTypes from "./MeetingTypes";
+import CalendarSyncStatus from "./CalendarSyncStatus";
 import { isEventToday } from "@/lib/event-format";
+import { bookedHoursForMonth, pendingInvitationEvents, upcomingEvents, weeklyEventCounts } from "@/lib/calendar-metrics";
 import type { CalendarResult } from "@/types/calendar";
 
 interface DashboardShellProps {
@@ -20,14 +22,26 @@ interface DashboardShellProps {
 
 export default function DashboardShell({ user, calendar }: DashboardShellProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [meetingFilter, setMeetingFilter] = useState<"all" | "pending">("all");
   const connected = Boolean(user);
-  const events = calendar?.events || [];
+  const events = useMemo(() => calendar?.events || [], [calendar?.events]);
+  const realUpcomingEvents = useMemo(() => upcomingEvents(events), [events]);
+  const pendingEvents = useMemo(() => pendingInvitationEvents(events), [events]);
   const todayEvents = events.filter((event) => isEventToday(event));
+  const bookedHours = bookedHoursForMonth(events);
+  const previousMonthHours = bookedHoursForMonth(events, -1);
+  const weeklyCounts = weeklyEventCounts(events);
+  const selectedEvents = meetingFilter === "pending" ? pendingEvents : realUpcomingEvents;
   const filteredEvents = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
-    if (!query) return events;
-    return events.filter((event) => `${event.title} ${event.organizer || event.location || "Google Calendar"}`.toLocaleLowerCase().includes(query));
-  }, [events, searchQuery]);
+    if (!query) return selectedEvents;
+    return selectedEvents.filter((event) => (event.title + " " + (event.organizer || event.location || "Google Calendar")).toLocaleLowerCase().includes(query));
+  }, [searchQuery, selectedEvents]);
 
-  return <div className="app-shell"><Sidebar user={user} /><MobileHeader connected={connected} searchQuery={searchQuery} onSearchChange={setSearchQuery} /><main id="dashboard-top"><DashboardHeader user={user} connected={connected} searchQuery={searchQuery} onSearchChange={setSearchQuery} /><div className="dashboard-grid"><div className="main-column"><WelcomeBanner todayCount={todayEvents.length} connected={connected} /><StatsGrid upcomingCount={connected && calendar?.status !== "reconnect_required" ? events.length : undefined} /><UpcomingMeetings calendar={calendar} connected={connected} events={filteredEvents} searchQuery={searchQuery} onClearSearch={() => setSearchQuery("")} /><MeetingTypes /></div><aside className="right-column"><MiniCalendar events={events} connected={connected} todayCount={todayEvents.length} /><TodaySchedule events={todayEvents} connected={connected} /></aside></div></main></div>;
+  function showMeetings(filter: "all" | "pending") {
+    setMeetingFilter(filter);
+    window.setTimeout(() => document.getElementById("upcoming-meetings")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 0);
+  }
+
+  return <div className="app-shell"><Sidebar user={user} /><MobileHeader connected={connected} searchQuery={searchQuery} onSearchChange={setSearchQuery} /><main id="dashboard-top"><DashboardHeader user={user} connected={connected} searchQuery={searchQuery} onSearchChange={setSearchQuery} /><div className="dashboard-grid"><div className="main-column"><WelcomeBanner todayCount={todayEvents.length} connected={connected} /><CalendarSyncStatus connected={connected} status={calendar?.status} message={calendar?.message} /><StatsGrid connected={connected} upcomingCount={realUpcomingEvents.length} pendingCount={pendingEvents.length} bookedHours={bookedHours} previousMonthHours={previousMonthHours} weeklyCounts={weeklyCounts} onShowMeetings={showMeetings} /><UpcomingMeetings calendar={calendar} connected={connected} events={filteredEvents} searchQuery={searchQuery} onClearSearch={() => setSearchQuery("")} filter={meetingFilter} onClearFilter={() => setMeetingFilter("all")} /><MeetingTypes /></div><aside className="right-column"><MiniCalendar events={events} connected={connected} todayCount={todayEvents.length} /><TodaySchedule events={todayEvents} connected={connected} /></aside></div></main></div>;
 }
