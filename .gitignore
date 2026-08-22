@@ -1,0 +1,9 @@
+/node_modules
+/.next
+/out
+/.env*
+!.env.example
+/tmp
+technical-assignment.pdf
+technical-assignment.pdf.pdf
+*.tsbuildinfo
