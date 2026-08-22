@@ -11,6 +11,7 @@ export interface CalendarEvent {
   start: string;
   end: string;
   isAllDay: boolean;
+  isTransparent: boolean;
   location?: string;
   eventUrl?: string;
   meetingUrl?: string;

@@ -11,6 +11,32 @@ MeetPlan is a responsive scheduling dashboard built with Next.js. It uses Google
 - Automatic access-token refresh using encrypted JWT sessions
 - Connected, disconnected, empty, expired-session, and API-error states
 - Server-side Calendar requests with no database required
+- Local workspace search across routes, meetings, and Calendar collaborators
+- Calculated meeting insights and device-local planning preferences
+
+## Workspace routes
+
+| Route | Purpose |
+| --- | --- |
+| / | Live dashboard, schedule, monthly calendar, and calculated insights |
+| /meetings | Search and filter upcoming, today, pending, and past meetings |
+| /calendar | Expanded monthly calendar with daily agendas |
+| /availability | Device-local weekly availability preferences |
+| /meeting-types | Google Calendar event templates |
+| /contacts | Temporary contacts derived from sanitized Calendar participants |
+| /analytics | Calculated meeting activity and response summaries |
+| /integrations | Google Calendar connection and permission status |
+| /team | Upcoming, recent, and historical Calendar collaborators |
+| /billing | Honest free-workspace and calculation information |
+| /settings | Device-local hourly-rate and refresh preferences |
+
+## Calendar data and local calculations
+
+- Live meetings, schedules, indicators, collaborators, and analytics come from sanitized Google Calendar data.
+- **Meeting Hours** totals valid timed meetings for the month while excluding all-day, free, declined, malformed, and unusually long Calendar blocks.
+- **Estimated Revenue** multiplies Meeting Hours by a browser-local hourly rate. It is an estimate only and is not received income.
+- Availability, hourly rate, and refresh preferences are stored only in the current browser.
+- MeetPlan has no checkout, payment processing, or real billing integration.
 
 ## Technology stack
 

@@ -1,7 +1,12 @@
 "use client";
-import { CalendarCheck2, CalendarDays, LogOut, Search, X } from "lucide-react";
+
+import { CalendarCheck2, CalendarDays, LogOut } from "lucide-react";
 import { connectGoogleCalendar, disconnectGoogleCalendar } from "@/app/actions/auth";
 import { userInitials } from "@/lib/event-format";
+import type { CalendarEvent } from "@/types/calendar";
+import WorkspaceSearch from "@/components/workspace/WorkspaceSearch";
 import NotificationButton from "./NotificationButton";
-interface DashboardHeaderProps { user?:{name?:string|null;email?:string|null};connected:boolean;searchQuery:string;onSearchChange:(value:string)=>void; }
-export default function DashboardHeader({user,connected,searchQuery,onSearchChange}:DashboardHeaderProps){return <header className="dashboard-header"><label className="search"><Search size={17}/><input aria-label="Search upcoming meetings" placeholder="Search meetings or organizers..." value={searchQuery} onChange={(event)=>onSearchChange(event.target.value)}/>{searchQuery&&<button type="button" aria-label="Clear meeting search" onClick={()=>onSearchChange("")}><X size={14}/></button>}</label><div className="header-actions"><a className="icon-button header-calendar-link" href="#calendar" aria-label="Go to calendar"><CalendarDays size={18}/></a><NotificationButton connected={connected}/>{user?<><div className="profile-control"><div className="avatar">{userInitials(user.name,user.email)}</div><span><strong>{user.name||"Google user"}</strong><small>{user.email}</small></span></div><form action={disconnectGoogleCalendar}><button className="disconnect-button" aria-label="Sign out of Google"><LogOut size={15}/>Sign out</button></form></>:<form action={connectGoogleCalendar}><button className="connect-button"><CalendarCheck2 size={16}/>Connect Google Calendar</button></form>}</div></header>;}
+
+export default function DashboardHeader({ user, connected, events }: { user?: { name?: string | null; email?: string | null }; connected: boolean; events: CalendarEvent[] }) {
+  return <header className="dashboard-header"><WorkspaceSearch events={events} user={user} /><div className="header-actions"><a className="icon-button header-calendar-link" href="#calendar" aria-label="Go to calendar"><CalendarDays size={18} /></a><NotificationButton connected={connected} />{user ? <><div className="profile-control"><div className="avatar">{userInitials(user.name, user.email)}</div><span><strong>{user.name || "Google user"}</strong><small>{user.email}</small></span></div><form action={disconnectGoogleCalendar}><button className="disconnect-button" aria-label="Sign out of Google"><LogOut size={15} />Sign out</button></form></> : <form action={connectGoogleCalendar}><button className="connect-button"><CalendarCheck2 size={16} />Connect Google Calendar</button></form>}</div></header>;
+}

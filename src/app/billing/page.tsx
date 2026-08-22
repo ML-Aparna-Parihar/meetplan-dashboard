@@ -1,0 +1,7 @@
+import Link from "next/link";
+import { CalendarCheck2, CreditCard, IndianRupee } from "lucide-react";
+import PageHeader from "@/components/workspace/PageHeader";
+import WorkspaceFrame from "@/components/workspace/WorkspaceFrame";
+import { getWorkspaceSession } from "@/lib/workspace-session";
+export const dynamic = "force-dynamic";
+export default async function BillingPage() { const { user, calendar } = await getWorkspaceSession(); return <WorkspaceFrame user={user} calendar={calendar}><PageHeader eyebrow="Workspace status" title="Billing" description="MeetPlan currently operates as a free, local-first workspace without payment processing." /><section className="workspace-card-grid billing-grid"><article><span><CreditCard /></span><small>Current plan</small><strong>Free</strong><p>No subscription or checkout is required.</p></article><article><span><CalendarCheck2 /></span><small>Calendar integration</small><strong>Included</strong><p>Read-only Google Calendar synchronization.</p></article><article><span><IndianRupee /></span><small>Payment method</small><strong>Not required</strong><p>No payment details are collected.</p></article></section><section className="workspace-panel honest-note"><h2>About Estimated Revenue</h2><p>Estimated Revenue is a device-local calculation based on calculated Meeting Hours and your locally configured hourly rate. MeetPlan does not process payments or treat the estimate as received income.</p><Link className="primary-action inline-action" href="/settings">Change hourly rate</Link></section></WorkspaceFrame>; }

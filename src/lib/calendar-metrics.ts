@@ -28,18 +28,53 @@ function monthBounds(monthOffset: number, now = new Date()) {
   };
 }
 
-export function bookedHoursForMonth(events: CalendarEvent[], monthOffset = 0, now = new Date()): number {
+export interface MeetingHoursBreakdown {
+  hours: number;
+  includedMeetings: number;
+  excludedAllDay: number;
+  excludedLongBlocks: number;
+  excludedFreeBlocks: number;
+  excludedDeclined: number;
+  excludedMalformed: number;
+  period: string;
+}
+
+export function meetingHoursBreakdown(events: CalendarEvent[], monthOffset = 0, now = new Date()): MeetingHoursBreakdown {
   const bounds = monthBounds(monthOffset, now);
-  const milliseconds = events.reduce((total, event) => {
-    if (event.isAllDay) return total;
+  const result: MeetingHoursBreakdown = {
+    hours: 0,
+    includedMeetings: 0,
+    excludedAllDay: 0,
+    excludedLongBlocks: 0,
+    excludedFreeBlocks: 0,
+    excludedDeclined: 0,
+    excludedMalformed: 0,
+    period: new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(bounds.start),
+  };
+
+  events.forEach((event) => {
     const start = localDate(event.start);
     const end = localDate(event.end);
-    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) return total;
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+      result.excludedMalformed += 1;
+      return;
+    }
+    if (end <= bounds.start || start >= bounds.end) return;
+    if (event.isAllDay) { result.excludedAllDay += 1; return; }
+    if (event.isTransparent) { result.excludedFreeBlocks += 1; return; }
+    if (event.selfResponseStatus === "declined") { result.excludedDeclined += 1; return; }
+    const durationHours = (end.getTime() - start.getTime()) / 3_600_000;
+    if (durationHours > 12) { result.excludedLongBlocks += 1; return; }
     const overlapStart = Math.max(start.getTime(), bounds.start.getTime());
     const overlapEnd = Math.min(end.getTime(), bounds.end.getTime());
-    return total + Math.max(0, overlapEnd - overlapStart);
-  }, 0);
-  return milliseconds / 3_600_000;
+    result.hours += Math.max(0, overlapEnd - overlapStart) / 3_600_000;
+    result.includedMeetings += 1;
+  });
+  return result;
+}
+
+export function bookedHoursForMonth(events: CalendarEvent[], monthOffset = 0, now = new Date()): number {
+  return meetingHoursBreakdown(events, monthOffset, now).hours;
 }
 
 export function formatHours(hours: number): string {
@@ -57,7 +92,7 @@ export function weeklyEventCounts(events: CalendarEvent[], now = new Date()): nu
     end.setDate(start.getDate() + 1);
     return events.filter((event) => {
       const eventStart = localDate(event.start);
-      return eventStart >= start && eventStart < end;
+      return eventStart >= start && eventStart < end && !event.isTransparent && event.selfResponseStatus !== "declined";
     }).length;
   });
 }

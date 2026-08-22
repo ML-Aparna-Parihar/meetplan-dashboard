@@ -10,6 +10,7 @@ interface GooglePerson {
 interface GoogleEvent {
   id?: string;
   status?: string;
+  transparency?: "opaque" | "transparent";
   summary?: string;
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
@@ -51,11 +52,12 @@ function mapEvent(event: GoogleEvent): CalendarEvent | null {
     start,
     end,
     isAllDay: Boolean(event.start?.date && !event.start.dateTime),
+    isTransparent: event.transparency === "transparent",
     location: event.location,
     eventUrl: event.htmlLink,
     meetingUrl: event.hangoutLink || conferenceLink,
     organizer: event.organizer?.displayName,
-    attendees: (event.attendees || []).filter((person) => !person.self).slice(0, 3).map(mapAttendee),
+    attendees: (event.attendees || []).filter((person) => !person.self && Boolean(person.displayName)).slice(0, 3).map(mapAttendee),
     selfResponseStatus: responseStatuses.has(selfStatus as CalendarResponseStatus) ? selfStatus as CalendarResponseStatus : undefined,
   };
 }
