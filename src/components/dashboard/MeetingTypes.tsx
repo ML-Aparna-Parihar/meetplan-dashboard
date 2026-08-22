@@ -1,6 +1,4 @@
 import { ArrowUpRight, Plus } from "lucide-react";
 import { meetingTypes } from "@/data/dashboard";
-
-export default function MeetingTypes() {
-  return <section className="meeting-types"><div className="section-title"><div><span className="eyebrow">Book your time</span><h2>Meeting types</h2></div><button><Plus size={16} />Create new</button></div><div className="type-grid">{meetingTypes.map(({ title, duration, icon: Icon, color }) => <article key={title}><span className="type-icon" style={{ background: color }}><Icon size={19} /></span><div><strong>{title}</strong><small>{duration} · One-on-one</small></div><button aria-label={`Open ${title}`}><ArrowUpRight size={18} /></button></article>)}</div></section>;
-}
+import { createGoogleCalendarTemplateUrl } from "@/lib/google-calendar-links";
+export default function MeetingTypes(){return <section className="meeting-types" id="meeting-types"><div className="section-title"><div><span className="eyebrow">Book your time</span><h2>Meeting types</h2></div><a className="create-type-link" href={createGoogleCalendarTemplateUrl()} target="_blank" rel="noopener noreferrer" aria-label="Create a new meeting in Google Calendar"><Plus size={16}/>Create new</a></div><div className="type-grid">{meetingTypes.map(({title,duration,icon:Icon,color})=><a className="type-card" href={createGoogleCalendarTemplateUrl(title,`${duration}. Scheduled from MeetPlan.`)} target="_blank" rel="noopener noreferrer" key={title} aria-label={`Create ${title} in Google Calendar`}><span className="type-icon" style={{background:color}}><Icon size={19}/></span><div><strong>{title}</strong><small>{duration} · One-on-one</small></div><ArrowUpRight size={18}/></a>)}</div></section>;}
